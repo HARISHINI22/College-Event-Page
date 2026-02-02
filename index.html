@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Northview Events</title>
+
+<style>
+body{
+    margin:0;
+    font-family:Trebuchet MS, sans-serif;
+    background:#f7f6f2;
+    color:#3b3b3b;
+}
+
+header{
+    background:#d8e2dc;
+    padding:16px;
+    border-bottom:2px solid #b5c9b7;
+}
+
+.top{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+}
+
+.logo{
+    font-size:22px;
+    font-weight:bold;
+    color:#3a5a40;
+}
+
+nav a{
+    margin-left:15px;
+    text-decoration:none;
+    color:#3a5a40;
+}
+
+.search{
+    margin-top:10px;
+}
+
+.search input{
+    width:100%;
+    padding:8px;
+    border:1px solid #a3b18a;
+    background:#edf2ea;
+}
+
+/* FILTERS */
+.filters{
+    display:flex;
+    justify-content:center;
+    gap:10px;
+    padding:15px;
+    background:#edf2ea;
+}
+
+.filters select,.filters input{
+    padding:6px;
+    border:1px solid #a3b18a;
+    background:#fff;
+}
+
+/* TABLE */
+table{
+    width:90%;
+    margin:20px auto;
+    border-collapse:collapse;
+    background:white;
+}
+
+th,td{
+    padding:10px;
+    border:1px solid #ccc;
+    text-align:center;
+}
+
+th{
+    background:#a3b18a;
+    color:white;
+}
+
+button{
+    background:#588157;
+    color:white;
+    border:none;
+    padding:6px 10px;
+    cursor:pointer;
+}
+
+button:hover{
+    background:#3a5a40;
+}
+
+.pagination{
+    text-align:center;
+    margin:15px;
+}
+
+footer{
+    background:#d8e2dc;
+    padding:15px;
+    text-align:center;
+    font-size:13px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+<div class="top">
+    <div class="logo">Northview College</div>
+    <nav>
+        <a href="#">Home</a>
+        <a href="#">Events</a>
+        <a href="#">Admissions</a>
+        <a href="#">Contact</a>
+    </nav>
+</div>
+
+<div class="search">
+    <input type="text" id="search" placeholder="Search events...">
+</div>
+</header>
+
+<div class="filters">
+    <select id="category">
+        <option>All</option>
+        <option>Sports</option>
+        <option>Workshop</option>
+        <option>Guest</option>
+    </select>
+
+    <input type="date" id="from">
+    <input type="date" id="to">
+</div>
+
+<table>
+<thead>
+<tr>
+    <th>Title</th>
+    <th>Date</th>
+    <th>Category</th>
+    <th>Description</th>
+    <th>Details</th>
+</tr>
+</thead>
+<tbody id="eventTable"></tbody>
+</table>
+
+<div class="pagination">
+    <button onclick="prev()">Prev</button>
+    <span id="page"></span>
+    <button onclick="next()">Next</button>
+</div>
+
+<footer>
+📞 9876543210 | ✉ info@northview.edu  
+</footer>
+
+<script>
+const events=[
+{title:"Football Match",date:"2026-02-10",category:"Sports",desc:"Inter college"},
+{title:"AI Workshop",date:"2026-02-12",category:"Workshop",desc:"Basics of AI"},
+{title:"Guest Talk",date:"2026-02-15",category:"Guest",desc:"Tech speaker"},
+{title:"Cricket Match",date:"2026-02-20",category:"Sports",desc:"Final"},
+{title:"Web Workshop",date:"2026-02-22",category:"Workshop",desc:"HTML CSS"},
+{title:"Motivation",date:"2026-02-25",category:"Guest",desc:"Career talk"}
+];
+
+let page=1;
+let per=4;
+
+function show(list){
+    let start=(page-1)*per;
+    let end=start+per;
+    let view=list.slice(start,end);
+
+    eventTable.innerHTML="";
+    view.forEach((e,i)=>{
+        eventTable.innerHTML+=`
+        <tr>
+            <td>${e.title}</td>
+            <td>${e.date}</td>
+            <td>${e.category}</td>
+            <td>${e.desc}</td>
+            <td>
+              <a href="event.html?title=${e.title}">
+                <button>View</button>
+              </a>
+            </td>
+        </tr>`;
+    });
+
+    document.getElementById("page").innerText="Page "+page;
+}
+
+function filter(){
+    let text=search.value.toLowerCase();
+    let cat=category.value;
+    let f=from.value;
+    let t=to.value;
+
+    let res=events.filter(e=>{
+        return(
+            e.title.toLowerCase().includes(text) &&
+            (cat=="All"||e.category==cat) &&
+            (!f||e.date>=f)&&
+            (!t||e.date<=t)
+        );
+    });
+
+    show(res);
+}
+
+function next(){page++;filter();}
+function prev(){if(page>1)page--;filter();}
+
+search.onkeyup=filter;
+category.onchange=filter;
+from.onchange=filter;
+to.onchange=filter;
+
+show(events);
+</script>
+
+</body>
+</html>
